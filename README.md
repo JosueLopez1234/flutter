@@ -84,3 +84,58 @@ persiste nada. Al actualizar la lista o reiniciar la app, vuelven los datos
 originales. Las tareas creadas reciben el id 201 de la API y no existen
 realmente en el servidor, por lo que editarlas o eliminarlas en la API puede
 devolver error.
+
+## Manejo de errores (sesión 11)
+
+El Repository traduce los errores de `DioException` a un `TaskFailure` con un
+mensaje comprensible; la pantalla nunca muestra el error técnico.
+
+- Sin internet: "Revisa tu conexión a internet."
+- Espera agotada: "El servidor tardó demasiado."
+- Respuesta HTTP de error (por ejemplo una ruta inexistente):
+  "La API respondió con HTTP 404."
+- Datos inesperados: "La API devolvió datos inesperados."
+- Cualquier otro fallo: "Ocurrió un problema inesperado."
+
+Mientras se crea, edita o elimina una tarea, la bandera `isSaving` deshabilita
+Guardar para evitar envíos duplicados. La lista ofrece Reintentar tras un error.
+
+Evidencia: `docs/error_sin_internet.png`, `docs/error_http.png` y
+`docs/recuperacion.png`.
+
+## Pruebas (sesión 12)
+
+Cuatro pruebas automáticas, sin depender de internet (usan
+`FakeTaskRepository` en lugar de JSONPlaceholder):
+
+1. `task_model_test.dart`: conversión de JSON a `Task` y valores por defecto.
+2. `tasks_view_model_test.dart`: estado vacío del ViewModel tras cargar cero tareas.
+3. `task_widgets_test.dart`: el formulario exige un título.
+4. `task_widgets_test.dart`: la lista muestra el estado vacío.
+
+Para ejecutarlas: `flutter test`.
+
+Evidencia: `docs/flutter_test.png`.
+
+## Preferencias locales (sesión 13)
+
+TaskFlow guarda el nombre del usuario con `shared_preferences`
+(`SharedPreferencesAsync`) bajo la clave `user_name`. Es una **preferencia
+local del dispositivo y no una sesión autenticada**: no hay inicio de sesión,
+tokens ni contraseñas. Si no hay nombre guardado, se muestra "Estudiante".
+
+- Se accede desde el ícono de configuración de la lista (ruta `/settings`).
+- Evidencia: `docs/antes_reinicio.png` y `docs/despues_reinicio.png`.
+
+## Búsqueda y filtros (sesión 14)
+
+La lista permite buscar por título (sin distinguir mayúsculas), filtrar con
+"Solo pendientes" y combinar ambas opciones. El botón "Limpiar filtros" borra
+el texto y restablece el filtro. Si no hay coincidencias se muestra
+"No hay resultados para estos filtros."
+
+- Los filtros solo cambian lo que se muestra (`visibleTasks`); la lista
+  original del ViewModel no se modifica.
+- Accesibilidad: los botones de ícono tienen `tooltip` y el estado de una tarea
+  se indica con ícono, no solo con color.
+- Evidencia: `docs/filtros_activos.png` y `docs/filtros_limpiados.png`.
